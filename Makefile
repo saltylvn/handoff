@@ -3,7 +3,7 @@
 setup: ## Install dependencies
 	uv sync
 
-check: ## Everything CI runs, except the audit
+check: ## The one check command; CI runs it too, plus the audit and container test
 	uv run ruff format --check .
 	uv run ruff check .
 	uv run mypy

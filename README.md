@@ -167,7 +167,7 @@ scripts/visuals/    draws the diagrams in docs/assets (make diagrams)
 
 **Stack:** Python 3.13, FastAPI, Pydantic, httpx, SQLite, Docker, Gemini API, HubSpot CRM API, Slack API.
 
-**Checks:** CI runs a dependency audit, ruff, strict mypy, 83 tests with a coverage gate, the failure demo, and a container start-up test. Coverage leaves out thin entry points and the live eval runner. Run most of it locally with `make check`. Security controls are listed in [SECURITY.md](SECURITY.md).
+**Checks:** `make check` is the one check command: ruff format and lint, strict mypy, 83 tests with a 90% coverage gate, and the failure demo. It needs no network or secrets. CI runs `make check`, plus a dependency audit and a container start-up test. Coverage leaves out thin entry points and the live eval runner. Security controls are listed in [SECURITY.md](SECURITY.md).
 
 ## Known limitations
 

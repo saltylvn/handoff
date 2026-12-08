@@ -1,4 +1,5 @@
-# Runs on every push to main and every pull request: the same checks you run locally.
+# Runs on every push to main and every pull request: `make check` (the one check command),
+# plus the dependency audit and the container start-up test.
 name: CI
 
 on:
@@ -24,12 +25,9 @@ jobs:
       - run: uv sync --locked
       - name: Security audit (production dependencies)
         run: uv export --locked --no-dev --no-hashes --no-emit-project -o requirements-audit.txt -q && uv run pip-audit --disable-pip --no-deps -r requirements-audit.txt
-      - run: uv run ruff format --check .
-      - run: uv run ruff check .
-      - run: uv run mypy
-      - run: uv run pytest --cov --cov-report=term --cov-fail-under=90
-      - name: End-to-end demo with fake services
-        run: uv run python -m triage.demo
+      - name: Checks (same command as local and Breacher)
+        # Format, lint, strict types, tests with the coverage gate, and the fake-services demo.
+        run: make check
       - name: Container builds and the API starts
         # Placeholder settings only: this checks startup and migrations, and calls no outside service.
         run: |
