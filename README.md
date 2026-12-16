@@ -4,6 +4,7 @@
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
 ![Strict mypy](https://img.shields.io/badge/mypy-strict-blue)
 ![Coverage 95%](https://img.shields.io/badge/coverage-95%25-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 **A human-in-the-loop workflow that triages a company's contact form across multiple systems.** Gemini reads each message, an outside API enriches it, and HubSpot and Slack get updated. Anything unsure or risky waits for a person's approval, and retries never create duplicates.
 
@@ -217,3 +218,7 @@ scripts/visuals/    draws the diagrams in docs/assets (make diagrams)
 2. Calibrate confidence, or replace it with a better signal, since the model's own score separates cases poorly.
 3. Move to Postgres with multiple workers, and deploy it.
 4. Add monitoring for automation rate, error rate and approval wait time.
+
+## License
+
+[MIT](LICENSE)
