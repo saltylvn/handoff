@@ -25,7 +25,7 @@ jobs:
       - run: uv sync --locked
       - name: Security audit (production dependencies)
         run: uv export --locked --no-dev --no-hashes --no-emit-project -o requirements-audit.txt -q && uv run pip-audit --disable-pip --no-deps -r requirements-audit.txt
-      - name: Checks (same command as local and Breacher)
+      - name: Checks (the same command as local runs)
         # Format, lint, strict types, tests with the coverage gate, and the fake-services demo.
         run: make check
       - name: Container builds and the API starts
