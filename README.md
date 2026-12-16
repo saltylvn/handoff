@@ -1,6 +1,6 @@
 # Handoff Triage
 
-[![CI](https://github.com/saltylvn/handoff-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/handoff-triage/actions/workflows/ci.yml)
+[![CI](https://github.com/saltylvn/handoff/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/handoff/actions/workflows/ci.yml)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
 ![Strict mypy](https://img.shields.io/badge/mypy-strict-blue)
 ![Coverage 95%](https://img.shields.io/badge/coverage-95%25-brightgreen)
@@ -19,6 +19,26 @@ These are from synthetic test data, so [read the caveats](#evaluation). The work
 ![Handoff Triage in the middle, connected to Gemini, RDAP, HubSpot and Slack, with its six workflow steps, results on 70 held-out messages, a pending Slack approval and the tools it is built with](docs/assets/overview.png)
 
 > **By design:** this is one LLM step inside a deterministic workflow, not a set of autonomous agents, because fixed steps are easier to test, audit and trust.
+
+**Contents:** [Why it matters](#why-it-matters) · [Try it](#try-it-in-one-minute) · [Where to look](#where-to-look) · [Live run](#live-run) · [Architecture](#architecture) · [Reliability](#reliability) · [Evaluation](#evaluation) · [Engineering practices](#engineering-practices) · [Limitations](#known-limitations)
+
+## Why it matters
+
+**The problem.** A company's contact form mixes sales leads, support requests, partner pitches, job seekers and spam in one inbox. Someone sorts them by hand, so a good lead can sit for hours, and copying details into the CRM creates typos and duplicate records. Plain automation is easy; automation that nobody has to double-check is the hard part.
+
+**What Handoff Triage does about it.**
+
+| For the business | How the system delivers it | Evidence |
+|---|---|---|
+| Leads reach the right team in seconds, not hours | Each message is classified, enriched and routed as soon as it arrives | Model step: 1.0 s median, 7.5 s at the 95th percentile |
+| Less manual sorting | About 5 of every 6 messages need no person | 84.3% handled alone on held-out data |
+| Trustworthy automation | It acts alone only when it is confident and the case is low-risk | 96.6% correct when acting alone |
+| No risky decisions without a person | Sensitive messages, high-value deals and unsure cases always wait for a Slack approval | 0 of 4 sensitive messages handled alone; a $250,000 deal held even at full confidence |
+| A clean CRM | Five layers stop retries, replays and double clicks from creating duplicates | Failure demo and tests inject each of these |
+| Accountability | Every decision, and who approved it, is in an audit log that can't be edited | Database triggers block updates and deletes |
+| Low running cost | One small model call per message | About $0.33 per 1,000 messages at paid rates, $0 on the free tier |
+
+**Who it's for.** A sales or operations lead who wants faster follow-up without losing control, and the engineer who has to keep it running.
 
 ## Try it in one minute
 
@@ -164,6 +184,19 @@ eval/               labeled examples and results
 docs/               walkthrough, setup, decision records, diagrams
 scripts/visuals/    draws the diagrams in docs/assets (make diagrams)
 ```
+
+## Engineering practices
+
+| Area | Choice | Why |
+|---|---|---|
+| Language and API | Python 3.13, FastAPI, Pydantic, uv | One language for webhooks, integrations and evals, with a lockfile ([decision 0001](docs/decisions/0001-python-backend.md)) |
+| Queue and storage | SQLite with leases, a step ledger and an append-only audit table | A crash loses no work, with no extra service to run ([decision 0002](docs/decisions/0002-api-worker-durable-queue.md)) |
+| Integrations | Plain httpx behind ports and adapters, no vendor SDKs | Every failure is visible and testable offline ([decision 0004](docs/decisions/0004-ports-adapters-plain-http.md)) |
+| AI | Gemini, JSON checked against a schema; routing rules in code | The model supplies inputs, code makes decisions ([decision 0005](docs/decisions/0005-routing-policy-in-code.md)) |
+| Credentials | HubSpot OAuth 2.0 with refresh, tokens encrypted with AES-256-GCM | Only contact read and write scopes; tokens safe at rest ([decision 0007](docs/decisions/0007-credentials.md)) |
+| Quality gates | ruff, strict mypy, pytest with a 90% coverage gate (95% today) | One command, `make check`, run locally and in CI |
+| Supply chain | `uv.lock`, pip-audit in CI, GitHub Actions pinned to commits, weekly Dependabot | Reproducible builds and known-vulnerability checks |
+| Delivery | Dockerfile and docker-compose; CI builds the image and checks that the API starts | The container is tested, not just the code |
 
 **Stack:** Python 3.13, FastAPI, Pydantic, httpx, SQLite, Docker, Gemini API, HubSpot CRM API, Slack API.
 
